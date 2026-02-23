@@ -1,0 +1,27 @@
+.vue-widget {
+    border: 2px solid #1b6ec2;
+    border-radius: 4px;
+    padding: 12px;
+    background-color: #f8f9fa;
+    margin-top: 12px;
+}
+
+.vue-widget p {
+    margin: 0 0 8px 0;
+    font-weight: 500;
+    color: #212529;
+}
+
+.vue-widget button {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.vue-widget button:hover {
+    background-color: #218838;
+}

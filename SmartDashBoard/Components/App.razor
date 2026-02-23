@@ -7,6 +7,7 @@
     <base href="/" />
     <link rel="stylesheet" href="bootstrap/bootstrap.min.css" />
     <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="vue-styles.css" />
     <link rel="stylesheet" href="SmartDashBoard.styles.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
     <HeadOutlet />
@@ -15,6 +16,77 @@
 <body>
     <Routes />
     <script src="_framework/blazor.web.js"></script>
+
+    <!-- Load Vue and the Vue widget script after Blazor boot -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="/js/vue-app.js" defer></script>
+
+    <!-- Small host-side debug panel for Blazor+Vue status -->
+    <script>
+      (function () {
+        // Create debug panel
+        const panel = document.createElement('div');
+        panel.id = 'vue-debug-panel';
+        panel.style = 'position:fixed;right:10px;bottom:10px;z-index:9999;background:#111;color:#fff;padding:8px;border-radius:6px;font-size:12px;min-width:160px';
+        panel.innerHTML = '<strong style="display:block;margin-bottom:6px">Blazor+Vue debug</strong>'
+                        + '<div id="dbg-blazor">Blazor: <em>unknown</em></div>'
+                        + '<div id="dbg-vue">Vue: <em>unknown</em></div>'
+                        + '<div id="dbg-msg" style="margin-top:6px">Last message: <em>none</em></div>';
+        document.body.appendChild(panel);
+
+        function setBlazorStatus(s) { const el = document.getElementById('dbg-blazor'); if (el) el.innerHTML = 'Blazor: <em>' + s + '</em>'; }
+        function setVueStatus(s) { const el = document.getElementById('dbg-vue'); if (el) el.innerHTML = 'Vue: <em>' + s + '</em>'; }
+        function setLastMessage(m) { const el = document.getElementById('dbg-msg'); if (el) el.innerHTML = 'Last message: <em>' + (m ?? 'none') + '</em>'; }
+
+        // Poll for Blazor readiness (Blazor global appears after framework loads)
+        (function pollBlazor() {
+          if (window.Blazor) {
+            setBlazorStatus('available');
+            console.debug('[debug] Blazor global available');
+            // If Blazor has start() and returns a promise, detect successful start
+            if (typeof Blazor.start === 'function') {
+              try {
+                // try to piggyback on start if it's not already started
+                const maybe = Blazor.start();
+                if (maybe && typeof maybe.then === 'function') {
+                  maybe.then(() => setBlazorStatus('started')).catch(() => setBlazorStatus('started (error?)'));
+                } else {
+                  setBlazorStatus('loaded');
+                }
+              } catch {
+                setBlazorStatus('loaded');
+              }
+            }
+            return;
+          }
+          setTimeout(pollBlazor, 200);
+        })();
+
+        // React to Vue status events dispatched by vue-app.js
+        window.addEventListener('vue:status', function (e) {
+          const s = e && e.detail && e.detail.status ? e.detail.status : 'unknown';
+          setVueStatus(s);
+          console.debug('[debug] vue:status', s, e && e.detail);
+        });
+
+        window.addEventListener('vue:message', function (e) {
+          const m = e && e.detail ? e.detail : null;
+          setLastMessage(m);
+          console.debug('[debug] vue:message', m);
+        });
+
+        // Also read window.vueDebug when available
+        (function pollVueDebug() {
+          if (window.vueDebug) {
+            setVueStatus(window.vueDebug.isMounted ? 'mounted' : 'loaded');
+            setLastMessage(window.vueDebug.lastMessage ?? null);
+            return;
+          }
+          setTimeout(pollVueDebug, 300);
+        })();
+
+      })();
+    </script>
 </body>
 
 </html>

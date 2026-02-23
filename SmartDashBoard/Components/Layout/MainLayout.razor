@@ -1,23 +1,16 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<div class="main-layout">
+  <div class="sidebar">
+    <NavMenu />
+  </div>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
+  <div class="content">
+    @Body
+    <!-- Vue mount point -->
+    <div id="vue-root"></div>
+    <div>This is a test</div>
+  </div>
 </div>
 
-<div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="" class="reload">Reload</a>
-    <a class="dismiss">🗙</a>
-</div>
+<!-- NOTE: Vue script tags removed from here. Vue is loaded once in App.razor. -->
